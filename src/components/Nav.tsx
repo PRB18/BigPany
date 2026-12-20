@@ -32,13 +32,6 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    setOpen(false)
-    e.preventDefault()
-    const target = document.querySelector(href)
-    if (target) target.scrollIntoView({ behavior: 'auto' })
-  }
-
   return (
     <nav
       ref={navRef}
@@ -78,7 +71,7 @@ export default function Nav() {
             <a
               href={href}
               className="kage-nav__link"
-              onClick={(e) => handleNavClick(e, href)}
+              onClick={() => setOpen(false)}
             >
               <span>{label.toUpperCase()}</span>
               <span aria-hidden="true" className="alt">{alt}</span>

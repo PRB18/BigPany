@@ -14,6 +14,14 @@ import Footer from './components/Footer'
 export default function App() {
   const cursorRef = useRef<HTMLDivElement>(null)
 
+  // The initial fragment can be resolved before React mounts the sections.
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1))
+    if (!target) return
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
   // Kage custom cursor
   useEffect(() => {
     const cursor = cursorRef.current
