@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState, useCallback, useRef } from 'react'
 import { ArrowDown, ArrowUpRight, ArrowUp, ArrowLeft, ArrowRight, Copy, Check } from 'lucide-react'
 import { HB_IMAGES, HB_TARGET_URL } from './utils/haiybellbottom'
 import './editions.css'
+import { printScene } from './printScene'
 
 const email = 'bigpanypvtltd@gmail.com'
 const ventures = [
@@ -32,7 +33,7 @@ const films = [
   ['Joseph', '/joseph.webp', 'IYTNUmLtdRQ'],
 ]
 const team = [['Krishna','Founder'],['Rishi','Technology'],['Bhushan','Marketing & communications']]
-const immersive = new URLSearchParams(location.search).get('view') === 'screen'
+
 
 function Mark(){
   return <svg viewBox="0 0 42 42" aria-hidden="true" width="38" height="38">
@@ -43,45 +44,99 @@ function Mark(){
 }
 function Header(){
   return <header>
-    <a className="identity" href="#top" aria-label="Bigpany home"><Mark/><span>{immersive?'Bigpany':'Bigpany Retail Private Limited'}</span></a>
-    <nav aria-label="Main"><a href={immersive ? "#work" : "#ventures-intro"}>Ventures</a><a href="#team">People</a><a href="#contact">Contact</a></nav>
+    <a className="identity" href="#top" aria-label="Bigpany home"><Mark/><span>Bigpany Retail Private Limited</span></a>
+    <nav aria-label="Main"><a href="#ventures-intro">Ventures</a><a href="#team">People</a><a href="#contact">Contact</a></nav>
   </header>
 }
-function Cover(){
+function Opening(){
+  const track=useRef<HTMLDivElement>(null)
+  const canvas=useRef<HTMLCanvasElement>(null)
+  const [index,setIndex]=useState(0)
+  const [fixed,setFixed]=useState(false)
+  const [playing,setPlaying]=useState(false)
+  const [ready,setReady]=useState(false)
+  const chapters=['The Field','The Loom','The Frame']
+  const v=ventures[index]
+  const draw=useCallback((value:number)=>{
+    const el=canvas.current!
+    const scale=Math.min(window.devicePixelRatio,1.6,2000/el.clientWidth)
+    const w=Math.round(el.clientWidth*scale),h=Math.round(el.clientHeight*scale)
+    if(w!==el.width || h!==el.height){el.width=w;el.height=h}
+    printScene(el,value)
+  },[])
+  useLayoutEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    const sync=()=>setFixed(media.matches)
+    sync()
+    media.addEventListener('change',sync)
+    return ()=>media.removeEventListener('change',sync)
+  },[])
+  useLayoutEffect(()=>{
+    const el=track.current!
+    let raf=0, previous=-1
+    function update(){
+      raf=0
+      const rect=el.getBoundingClientRect()
+      const span=el.offsetHeight-el.firstElementChild!.clientHeight
+      const t=fixed || span<1 ? index : Math.min(2,Math.max(0,-2*rect.top/span))
+      if(previous===t)return
+      previous=t
+      draw(t)
+      setIndex(Math.round(t))
+      setReady(t>=1.85)
+      if(t<1.85) setPlaying(false)
+    }
+    function request(){ if(!raf) raf=requestAnimationFrame(update) }
+    const resize=new ResizeObserver(()=>{previous=-1;request()})
+    resize.observe(canvas.current!)
+    const view=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)setPlaying(false)})
+    view.observe(canvas.current!)
+    update()
+    window.addEventListener('scroll',request,{passive:true})
+    return ()=>{
+      window.removeEventListener('scroll',request)
+      cancelAnimationFrame(raf)
+      resize.disconnect()
+      view.disconnect()
+    }
+  },[draw,fixed,index])
+  function choose(i:number){
+    const el=track.current!
+    if(fixed){setIndex(i);setPlaying(false);return}
+    if (i===0 && el.getBoundingClientRect().top>=0) return
+    window.scrollTo({top:scrollY+el.getBoundingClientRect().top+i*(el.offsetHeight-el.firstElementChild!.clientHeight)/2,behavior:'smooth'})
+  }
   return <div className="cover">
     <Header/>
-    <div className="mast">
-      <h1>Bigpany</h1>
-      <p>Bigpany is an Indian company working in agriculture, handloom textiles and independent film.</p>
+    <div className="mast"><h1>Bigpany</h1>
+      <p>An Indian company working in agriculture, handloom textiles and independent film.</p>
     </div>
-    <nav id="ventures-intro" aria-label="Explore the businesses" className="plates">
+    <div className="sequence" ref={track}>
+      <div className="page">
+        <div className="illustration">
+          <img src="/serenity-in-carnage.webp" alt="" />
+          <canvas ref={canvas} aria-hidden="true"/>
+          {ready && !playing && <button className="trailer" onClick={()=>setPlaying(true)}>▶ &nbsp; Play film excerpt</button>}
+          {playing && <video aria-label="Serenity in Carnage film excerpt" controls autoPlay muted playsInline src="/serenity-preview.mp4" onEnded={()=>setPlaying(false)}/>}
+        </div>
+        <div className="chapters" role="group" aria-label="Select a chapter">
+          {chapters.map((title,i)=><button aria-pressed={i===index} key={title} onClick={()=>choose(i)}>
+            <i>{['I','II','III'][i]}</i><span>{title}</span>
+          </button>)}
+        </div>
+        <div className="byline">
+          <p>{fixed?'Select a chapter':'Scroll or select a chapter'}</p>
+          <span aria-live="polite">{v.summary}</span>
+          <a href={'#'+v.id}>{v.name} <ArrowDown size={17}/></a>
+        </div>
+      </div>
+    </div>
+    <nav id="ventures-intro" className="plates" aria-label="Explore our businesses">
       {ventures.map(v=><a key={v.id} href={'#'+v.id}>
-        <div className="crop"><img src={v.image} alt={v.alt}/></div>
+        <div className="crop"><img loading="lazy" src={v.image} alt={v.alt}/></div>
         <div className="caption"><div><em>{v.field}</em><strong>{v.name}</strong></div><ArrowDown/></div>
       </a>)}
     </nav>
-  </div>
-}
-function Screen(){
-  const [index,setIndex]=useState(2)
-  const current=ventures[index]
-  return <div className="screen" id="ventures-intro">
-    <div className="backdrop" aria-hidden="true">
-      {ventures.map((v,i)=><img key={v.id} src={v.image} alt="" className={index===i?'show':''}/>)}
-    </div>
-    <Header/>
-    <h1 className="sr">Bigpany</h1>
-    <div className="feature" aria-live="polite" key={index}>
-      <p>{current.field}</p>
-      <h2>{current.name}</h2>
-      <p>{current.summary}</p>
-      <a className="line" href={'#'+current.id}>Explore {current.field.toLowerCase()} <ArrowDown size={18}/></a>
-    </div>
-    <div className="selector" role="group" aria-label="Featured business">
-      {ventures.map((v,i)=><button key={v.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>
-        <img src={v.image} alt=""/><span>{v.name}</span>
-      </button>)}
-    </div>
   </div>
 }
 function Cloth(){
@@ -135,9 +190,9 @@ export default function App(){
     const target=document.getElementById(location.hash.slice(1))
     if(target) target.scrollIntoView({behavior:'instant'})
   },[])
-  return <div id="top" className={immersive?'projection':'paper'}>
+  return <div id="top" className="paper">
     <a className="skip" href="#work">Skip to ventures</a>
-    {immersive?<Screen/>:<Cover/>}
+    <Opening/>
     <main id="work"><Work/></main>
     <Colophon/>
   </div>
