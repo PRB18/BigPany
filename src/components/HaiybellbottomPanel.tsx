@@ -51,23 +51,30 @@ export default function HaiybellbottomPanel() {
   const galleryParallaxY = useTransform(scrollYProgress, [0, 1], ['5%', '-5%'])
   const innerImageParallaxY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%'])
 
-  // Preload all 3 heritage saree images once on mount to avoid decode stutter
+  const [nearby, setNearby] = useState(false)
   useEffect(() => {
+    const io = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), {rootMargin:'300px'})
+    io.observe(sectionRef.current!)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!nearby) return
     HB_IMAGES.forEach((slide) => {
       const img = new Image()
       img.decoding = 'async'
       img.src = slide.src
     })
-  }, [])
+  }, [nearby])
 
   // Autoplay through images at exact 5000ms progression speed
   useEffect(() => {
-    if (prefersReduced) return
+    if (prefersReduced || !nearby) return
     const id = window.setInterval(() => {
       setActiveIndex((i) => getNextSlideIndex(i, HB_IMAGES.length))
     }, HB_INTERVAL_MS)
     return () => window.clearInterval(id)
-  }, [prefersReduced, activeIndex])
+  }, [prefersReduced, activeIndex, nearby])
 
   const activeSlide = HB_IMAGES[activeIndex] ?? HB_IMAGES[0]
 
@@ -76,7 +83,7 @@ export default function HaiybellbottomPanel() {
       ref={sectionRef}
       id="haiybellbottom"
       className="hb-editorial-sec"
-      aria-label="Haiybellbottom — heritage luxury textile venture"
+      aria-label="Hairybellbottom — heritage luxury textile venture"
     >
       {/* ── Full-Section Clickable Overlay Link (Opens https://hairybellbottom.vercel.app/ in new tab) ── */}
       <a
@@ -84,7 +91,7 @@ export default function HaiybellbottomPanel() {
         target="_blank"
         rel="noopener noreferrer"
         className="hb-section-link-overlay"
-        aria-label="Open Haiybellbottom website (opens in new tab)"
+        aria-label="Open Hairybellbottom website (opens in new tab)"
       />
 
       {/* ── Subtle Parallax Ambient Backdrop ── */}
@@ -114,7 +121,7 @@ export default function HaiybellbottomPanel() {
               target="_blank"
               rel="noopener noreferrer"
               className="hb-title-link"
-              aria-label="Visit Haiybellbottom on Vercel (opens in new tab)"
+              aria-label="Visit Hairybellbottom (opens in new tab)"
             >
               HB
             </a>
@@ -177,7 +184,7 @@ export default function HaiybellbottomPanel() {
               target="_blank"
               rel="noopener noreferrer"
               className="arrowlink hb-cta-link"
-              aria-label="Explore Haiybellbottom collection (opens in new tab)"
+              aria-label="Explore Hairybellbottom collection (opens in new tab)"
             >
               <div className="ar" aria-hidden="true">
                 <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
@@ -204,7 +211,7 @@ export default function HaiybellbottomPanel() {
             target="_blank"
             rel="noopener noreferrer"
             className="hb-gallery-pedestal"
-            aria-label={`View ${activeSlide.title} from Haiybellbottom collection (opens in new tab)`}
+            aria-label={`View ${activeSlide.title} from Hairybellbottom collection (opens in new tab)`}
           >
             <div className="hb-gallery-frame">
               <motion.div
@@ -214,6 +221,7 @@ export default function HaiybellbottomPanel() {
                 <AnimatePresence initial={false}>
                   <motion.img
                     key={activeIndex}
+                    loading="lazy"
                     src={activeSlide.src}
                     alt={activeSlide.alt}
                     className="hb-gallery-img"

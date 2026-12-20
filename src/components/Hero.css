@@ -1,238 +1,38 @@
-/* =============================================================
-   Hero.css — Video background hero, premium animations
-   ============================================================= */
-.hero {
-  position: relative;
-  min-height: 100dvh;
-  min-height: 100vh;
-  background-color: var(--bg-base);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding-top: var(--nav-height);
-  padding-bottom: var(--space-8);
-  overflow: hidden;
+﻿.hero {
+  position:relative; overflow:hidden; color:#f5f2eb;
+  min-height:100svh; padding:var(--nav-h) 5vw 0;
+  display:flex; flex-direction:column;
+  background: radial-gradient(ellipse at 75% 40%,#321b16 0,transparent 47%),#080a0e;
 }
-
-/* ── Video background ──────────────────────────────────────── */
-.hero__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: 0;
-  opacity: 0.55;
-}
-
-/* Sentinel at bottom of hero for nav scroll detection */
-.hero__sentinel {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-}
-
-/* Cinematic darkening overlay — gradient for depth */
-.hero__overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(19,19,18,0.3) 0%, transparent 70%),
-    linear-gradient(to bottom, rgba(19,19,18,0.6) 0%, rgba(19,19,18,0.2) 50%, rgba(19,19,18,0.75) 100%);
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* ── Ambient floating orbs ──────────────────────────────────── */
-.hero__orbs {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.hero__orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0;
-  animation: orbFloat 8s var(--ease-in-out) infinite;
-}
-
-.hero__orb--1 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(138,105,56,0.18) 0%, transparent 70%);
-  top: -10%;
-  left: -5%;
-  animation-delay: 0s;
-  animation-duration: 12s;
-}
-
-.hero__orb--2 {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(122,154,110,0.12) 0%, transparent 70%);
-  bottom: 0%;
-  right: 5%;
-  animation-delay: -4s;
-  animation-duration: 15s;
-}
-
-.hero__orb--3 {
-  width: 350px;
-  height: 350px;
-  background: radial-gradient(circle, rgba(229,198,139,0.09) 0%, transparent 70%);
-  top: 40%;
-  left: 55%;
-  animation-delay: -8s;
-  animation-duration: 10s;
-}
-
-@keyframes orbFloat {
-  0%   { opacity: 0; transform: translate(0, 0) scale(1); }
-  15%  { opacity: 1; }
-  50%  { transform: translate(20px, -30px) scale(1.08); }
-  85%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(0, 0) scale(1); }
-}
-
-/* ── Content wrapper ────────────────────────────────────────── */
-.hero__content {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  padding: 0 var(--section-pad-x);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  text-align: center;
-}
-
-/* ── Main headline ─────────────────────────────────────────── */
-.hero__headline {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(4rem, 15vw, 14rem);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  color: var(--bone);
-  text-transform: uppercase;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  overflow: visible;
-  margin-bottom: var(--space-4);
-}
-
-/* Overflow clip per-line for reveal effect */
-.hero__line-wrap {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.05em;
-}
-
-.hero__line-normal {
-  display: block;
-  font-weight: 400;
-}
-
-.hero__line-accent {
-  display: block;
-  font-weight: 400;
-  color: var(--bone);
-}
-
-/* ── Subtitle ────────────────────────────────────────────── */
-.hero__subtitle {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  color: var(--gold);
-  text-transform: uppercase;
-}
-
-/* ── Sub-tagline ────────────────────────────────────────────── */
-.hero__tagline {
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  letter-spacing: 0.08em;
-  color: rgba(229, 226, 224, 0.5);
-  text-transform: uppercase;
-  margin-top: var(--space-3);
-}
-
-/* ── Scroll cue — bottom RIGHT ──────────────────────────────── */
-.hero__scroll-cue {
-  position: absolute;
-  bottom: var(--space-6);
-  right: var(--section-pad-x);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  z-index: 3;
-}
-
-.hero__scroll-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  letter-spacing: 0.12em;
-  color: var(--paper);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  text-transform: uppercase;
-  opacity: 0.55;
-}
-
-.hero__scroll-line {
-  width: 1px;
-  height: 4rem;
-  background: var(--paper);
-  opacity: 0.25;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero__scroll-line::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 50%;
-  background: var(--paper);
-  animation: scrollPulse 2s var(--ease-in-out) infinite;
-}
-
-@keyframes scrollPulse {
-  0%   { transform: translateY(-100%); }
-  100% { transform: translateY(300%); }
-}
-
-/* ── Reduced motion ──────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .hero__orb { animation: none; opacity: 0; }
-  .hero__scroll-line::after { animation: none; opacity: 0; }
-}
-
-/* ── Mobile ──────────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .hero__headline {
-    font-size: clamp(2.2rem, 13vw, 3.5rem);
-    line-height: 0.95;
-  }
-
-  .hero__scroll-cue { display: none; }
-
-  .hero__orb--1 { width: 300px; height: 300px; }
-  .hero__orb--2 { width: 250px; height: 250px; }
-  .hero__orb--3 { display: none; }
+.hero-stage { flex:1; display:flex; align-items:center; position:relative; min-height:42vw }
+.hero-copy { position:relative; z-index:1; pointer-events:none }
+.hero-kicker,.worlds small { text-transform:uppercase; font:500 clamp(10px,.85vw,14px) var(--font-body); letter-spacing:.16em }
+.hero-kicker { display:flex; align-items:center; gap:14px; color:#ded4ca }
+.hero-kicker:before { content:''; width:36px; height:2px; background:#ff6846 }
+.hero h1 { font:500 11.9vw/1.18 var(--font-display); letter-spacing:-.085em; margin:1vw 0 2vw -.055em }
+.hero h1 span { color:#ff6242 }
+.hero-line { font-size:clamp(22px,2.55vw,52px); letter-spacing:-.04em; font-weight:300 }
+.hero-line em { font-family:Fraunces,Georgia,serif; color:#ffc298; font-weight:400 }
+.sculpture { position:absolute; right:-1.5vw; width:47vw; height:47vw; pointer-events:none }
+.hero-pause { position:absolute; right:0; bottom:1.5rem; border-radius:50%; width:44px; height:44px; border:1px solid #ffffff50; background:#0a0c1080; display:grid; place-items:center }
+.worlds { display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:3vw; position:relative }
+.worlds a { border-top:1px solid #fff5; padding:clamp(18px,2vw,42px) 0 3vw; display:grid; grid-template-columns:auto 28px; align-items:center; gap:.5rem; transition:color .3s }
+.worlds small { grid-column:1/-1; color:#efb399 }
+.worlds strong { font-size:clamp(16px,1.8vw,36px); font-weight:400; letter-spacing:-.035em }
+.worlds svg { transition:transform .3s; width:20px }
+.worlds a:hover,.hero-pause:hover { color:#ffac86; border-color:currentColor }
+.worlds a:hover svg { transform:translate(3px,3px) }
+@media(max-width:760px){
+  .hero { padding-top:78px; background:radial-gradient(ellipse at 55% 49%,#331b15,transparent 53%),#080a0e }
+  .hero-stage { flex-direction:column; justify-content:center; padding-top:2svh }
+  .hero-copy { text-align:center }
+  .hero-kicker { justify-content:center; letter-spacing:.11em }
+  .hero-kicker:before { display:none }
+  .hero h1 { font-size:20vw; margin:1vw 0 3vw }
+  .sculpture { position:relative; right:auto; width:min(90vw,38svh); height:min(90vw,38svh) }
+  .hero-pause { bottom:10px }
+  .worlds { grid-template-columns:1fr; gap:0; padding-bottom:14px }
+  .worlds a { grid-template-columns:26% auto 20px; padding:14px 0; gap:4px }
+  .worlds small { grid-column:auto; font-size:9px; letter-spacing:.04em }
+  .worlds strong { font-size:clamp(14px,4.2vw,20px) }
 }

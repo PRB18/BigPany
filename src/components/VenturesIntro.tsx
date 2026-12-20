@@ -1,6 +1,6 @@
 /* =============================================================
    VenturesIntro.tsx — Stitch exact match
-   "[ OUR FOCUS ]" eyebrow in primary, Syne headline,
+   "[ BIGPANY RETAIL PRIVATE LIMITED ]" eyebrow in primary, Syne headline,
    animated line with centered dot divider.
    ============================================================= */
 import { motion } from 'framer-motion'
@@ -21,7 +21,7 @@ export default function VenturesIntro() {
           viewport={{ once: true, margin: '-15%' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
-          [ OUR FOCUS ]
+          [ BIGPANY RETAIL PRIVATE LIMITED ]
         </motion.p>
 
         {/* Headline — Syne, uppercase */}
@@ -32,13 +32,10 @@ export default function VenturesIntro() {
           viewport={{ once: true, margin: '-15%' }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          Three ventures. One vision.
+          What we build
         </motion.h2>
-        <nav className="venture-index" aria-label="Choose a venture">
-          <a href="#omnigrowth"><span>01</span>OmniGrowth</a>
-          <a href="#haiybellbottom"><span>02</span>Haiybellbottom</a>
-          <a href="#alakananda"><span>03</span>Alakananda Productions</a>
-        </nav>
+        <p className="ventures-story">Bigpany brings together crop intelligence for farmers, handwoven textiles and independent cinema. Our team shares engineering and design across all three ventures.</p>
+
 
         {/* Animated divider with centered dot */}
         <div className="ventures-intro__divider-wrap" aria-hidden="true">

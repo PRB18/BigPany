@@ -1,0 +1,9 @@
+﻿.contact { padding:clamp(70px,10vw,180px) 5vw; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2rem; background:#f1e9da; color:#201910 }
+.contact h2 { font-size:clamp(45px,7.6vw,165px); letter-spacing:-.07em; font-weight:400; line-height:1 }
+.contact em { font-family:Fraunces,Georgia,serif; color:#9a351e }
+.contact a,.contact button { display:flex; align-items:center; gap:.65em; min-height:46px }
+.contact a { font-size:clamp(16px,2.4vw,48px); letter-spacing:-.045em; border-bottom:1px solid; padding-bottom:.25em }
+.contact button,.contact p { font-size:14px }
+.contact p { min-height:1.5em }
+.contact :focus-visible { outline-color:#8e341a }
+.contact a:hover,.contact button:hover { color:#9a351e }

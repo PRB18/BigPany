@@ -83,7 +83,7 @@ export default function OmniGrowthPanel() {
         viewport={{ once: true, margin: '-10%' }}
       >
         <span className="venture-panel__badge venture-panel__badge--moss">
-          01 / GROWTH · COMMERCE
+          01 / AGRITECH
         </span>
 
         <h2 className="venture-panel__headline">OmniGrowth</h2>
@@ -107,7 +107,7 @@ export default function OmniGrowthPanel() {
           className="venture-panel__cta venture-panel__cta--moss"
           aria-label="Visit OmniGrowth live app (opens in new tab)"
         >
-          <span>LEARN MORE</span>
+          <span>EXPLORE OMNIGROWTH</span>
           <span className="cta-arrow" aria-hidden="true">→</span>
         </a>
       </motion.div>

@@ -9,6 +9,7 @@ import Hero from './components/Hero'
 import VenturesIntro from './components/VenturesIntro'
 import SplitSection from './components/SplitSection'
 import TeamSection from './components/TeamSection'
+import Contact from './components/Contact'
 import Footer from './components/Footer'
 
 export default function App() {
@@ -90,6 +91,7 @@ export default function App() {
         <VenturesIntro />
         <SplitSection />
         <TeamSection />
+        <Contact />
       </main>
 
       <Footer />
