@@ -32,8 +32,13 @@ export default function VenturesIntro() {
           viewport={{ once: true, margin: '-15%' }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          Multiple ventures. One vision.
+          Three ventures. One vision.
         </motion.h2>
+        <nav className="venture-index" aria-label="Choose a venture">
+          <a href="#omnigrowth"><span>01</span>OmniGrowth</a>
+          <a href="#haiybellbottom"><span>02</span>Haiybellbottom</a>
+          <a href="#alakananda"><span>03</span>Alakananda Productions</a>
+        </nav>
 
         {/* Animated divider with centered dot */}
         <div className="ventures-intro__divider-wrap" aria-hidden="true">

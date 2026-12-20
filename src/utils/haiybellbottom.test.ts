@@ -8,7 +8,7 @@ import {
   getNextSlideIndex,
   getPrevSlideIndex,
   formatSlideFraction,
-} from './haiybellbottom'
+} from './haiybellbottom.ts'
 
 test('Haiybellbottom target URL, tagline, and slideshow progression speed match specification', () => {
   assert.equal(HB_TARGET_URL, 'https://hairybellbottom.bigpany.in/')

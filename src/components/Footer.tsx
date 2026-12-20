@@ -11,7 +11,7 @@ export default function Footer() {
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault()
     const target = document.querySelector(href)
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
+    if (target) target.scrollIntoView({ behavior: 'auto' })
   }
 
   return (
@@ -39,6 +39,9 @@ export default function Footer() {
                 onClick={(e) => handleAnchorClick(e, '#haiybellbottom')}>
                 Hairybellbottom
               </a>
+            </li>
+            <li>
+              <a href="#alakananda" className="footer__nav-link">Alakananda Productions</a>
             </li>
             <li>
               <a href="#team" className="footer__nav-link"

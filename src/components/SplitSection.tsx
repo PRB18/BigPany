@@ -1,10 +1,11 @@
 /* =============================================================
    SplitSection.tsx
    "The Split" — the signature element of the entire site.
-   Two columns side-by-side on desktop, stacked on mobile.
+   Three full-width venture panels.
    Each panel independently tracks its own scroll progress
    for the background color shift — no scroll hijacking.
    ============================================================= */
+import Cinema from './Cinema'
 import OmniGrowthPanel from './OmniGrowthPanel'
 import HaiybellbottomPanel from './HaiybellbottomPanel'
 import './SplitSection.css'
@@ -15,6 +16,7 @@ export default function SplitSection() {
       <div className="split-section__grid">
         <OmniGrowthPanel />
         <HaiybellbottomPanel />
+        <Cinema />
       </div>
     </section>
   )
