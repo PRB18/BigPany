@@ -10,7 +10,7 @@ const links = [
   { label: 'Ventures',  alt: 'OUR WORK',  href: '#ventures-intro' },
   { label: 'Films', alt: 'WATCH', href: '#alakananda' },
   { label: 'Team',      alt: 'PEOPLE',    href: '#team' },
-  { label: 'Contact',   alt: 'REACH US',  href: '#team' },
+  { label: 'Contact',   alt: 'EMAIL',  href: '#contact' },
 ]
 
 export default function Nav() {

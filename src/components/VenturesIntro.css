@@ -80,3 +80,4 @@
     max-width: 80vw;
   }
 }
+.ventures-story { max-width:56ch; line-height:1.65; color:var(--bone-dim); text-wrap:pretty; font-size:clamp(16px,1.5vw,21px) }

@@ -13,21 +13,21 @@ const team = [
     role: 'FOUNDER',
     name: 'Krishna',
     description:
-      'Vision and strategic direction. Bridging the gap between raw data intelligence and market execution across our ventures.',
+      'Krishna sets the direction for the group and guides how each venture brings its work to market.',
   },
   {
     index: '02',
     role: 'IT HEAD',
     name: 'Rishi',
     description:
-      'Systems architecture and engineering. Building the intelligence engines behind OmniGrowth and the digital infrastructure for the group.',
+      'Rishi builds the systems behind OmniGrowth and the digital tools shared by all three ventures.',
   },
   {
     index: '03',
     role: 'MKTG & COMMS HEAD',
     name: 'Bhushan',
     description:
-      'Brand narrative and market positioning. Translating complex value into compelling stories across agritech, fashion and film.',
+      'Bhushan shapes how each venture tells its story to farmers, textile buyers and film audiences.',
   },
 ]
 
@@ -65,7 +65,7 @@ export default function TeamSection() {
             viewport={{ once: true, margin: '-10%' }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           >
-            The Architects.
+            The team.
           </motion.h2>
 
           <motion.div
