@@ -1,125 +1,197 @@
-﻿const clamp=(v:number)=>Math.min(1,Math.max(0,v))
-const ease=(v:number)=>clamp(v)**2*(3-2*clamp(v))
-const mix=(a:number,b:number,k:number)=>a+(b-a)*k
-const {sin,cos,PI}=Math
+const vertex = `#version 300 es
+out vec2 uv;
+void main(){
+  vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+  uv=vec2(p.x,1.-p.y);
+  gl_Position=vec4(p*2.-1.,0.,1.);
+}`
 
-// Print the landscape and the fabric from the same set of warp lines.
-export function printScene(canvas:HTMLCanvasElement, progress:number){
-  const c=canvas.getContext('2d')
-  if(!c)return
-  const w=canvas.width,h=canvas.height
-  const loom=ease((progress-.1)/.83)
-  const frame=ease((progress-1.12)/.8)
-  const unit=Math.min(h,w*.74)
-  const horizon=mix(.48*h,-.08*h,loom)
-  const focus=w*(.625-.11*loom)
-  const tint=(a:number[],b:number[])=>'rgb('+a.map((x,i)=>Math.round(mix(x,b[i],loom))).join(',')+')'
-  const shadow=tint([24,60,47],[120,16,31])
-  const light=tint([226,207,107],[255,209,137])
-  c.clearRect(0,0,w,h)
-  c.save()
-  c.fillStyle='#f4d6a0'
-  c.fillRect(0,0,w,h)
-  c.fillStyle='#df3920'
-  c.beginPath()
-  c.arc(w*.65,horizon-unit*.138,unit*.202,0,Math.PI*2)
-  c.fill()
-  // Jagged silhouettes of distant hills
-  for(let j=0;j<3;j++){
-    c.beginPath()
-    c.moveTo(0,h)
-    for(let i=0;i<=600;i++){
-      const x=i/600
-      const y=.034*sin(x*15+2*j)+.02*sin(x*34+2*j)+.005*sin(x*93)+.004*sin(461*x)
-      c.lineTo(w*x,horizon-unit*(.11-j*.046+y+Math.max(0,.4-x)*.27))
+const fragment = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D field, textile, cinema;
+uniform vec2 size;
+uniform float playhead;
+out vec4 pixel;
+const float tau=6.2831853;
+float hash(vec2 p){
+  vec3 v=fract(p.xyx*.1031);
+  v+=dot(v,v.yzx+33.33);
+  return fract((v.x+v.y)*v.z);
+}
+vec2 cover(vec2 p,vec2 dim,vec2 anchor){
+  float k=size.x*dim.y/(size.y*dim.x);
+  return (p-anchor)*min(vec2(k,1./k),vec2(1.))+anchor;
+}
+float ribbon(float phase){
+  float f=fract(phase);
+  return sin(f*3.141593)*(.68+.32*cos((f-.32)*tau));
+}
+void main(){
+  vec2 p=uv;
+  float t=playhead;
+  float a=smoothstep(1.03,1.94,t);
+  float b=smoothstep(2.03,2.95,t);
+  float zoom=smoothstep(.28,1.77,t);
+  float bridge=4.*a*(1.-a);
+  float sweep=4.*b*(1.-b);
+  float aspect=size.x/size.y;
+  vec2 q=p-.5;
+  float grain=hash(gl_FragCoord.xy)-.5;
+
+  // A slow forward dolly. Follow the vanishing point as the horizon rises.
+  float horizon=.49-.87*a;
+  float ground=smoothstep(horizon-.01,horizon+.08,p.y);
+  float distanceFromEye=max(.0,p.y-horizon);
+  float drift=.045*sin(5.*p.y+2.*t)+.016*sin(10.*p.y-t);
+  float row=(q.x+drift*(1.-a))*mix(.78/(distanceFromEye+.33),1.,a);
+  float count=clamp(size.x/18.,26.,86.);
+  float phase=row*count;
+  float furrow=sin(phase*1.5708);
+  vec2 crop=cover(p,vec2(textureSize(field,0)),vec2(.48,.5));
+  crop=(crop-.5)*(1.-.42*zoom)+.5;
+  crop.y+=.06*zoom+.235*a;
+  crop.x+=.004*ground*furrow*bridge;
+  vec3 leaves=texture(field,crop).rgb;
+  leaves=mix(vec3(dot(leaves,vec3(.25,.65,.1))),leaves,.62)*vec3(.93,.91,.78);
+  leaves*=1.+ground*(.19+.54*bridge)*(furrow-.45);
+
+  // Fibres separate from the planted rows, then converge on the moving fell.
+  float wave=.035*sin(9.*p.x+t*2.)+.009*sin(26.*p.x-2.*t);
+  // Hold the cloth edge in view while the shuttle traverses the shed.
+  float lift=.36*a+.32*smoothstep(.05,.44,a)+.32*smoothstep(.56,.95,a);
+  float fell=1.44-1.92*lift+wave*.58;
+  float fibre=smoothstep(.025,.46,a)*smoothstep(fell-.95,fell-.18,p.y);
+  float weave=smoothstep(fell-.02,fell+.105,p.y);
+  float thread=ribbon(phase);
+  float noise=hash(vec2(floor(phase),1.));
+  vec3 gold=mix(vec3(.39,.20,.05),vec3(1.,.82,.47),noise);
+  vec3 dye=mix(vec3(.50,.04,.055),gold,step(.64,noise));
+  vec3 warp=dye*(.24+.98*thread)*(.63+.35*sin(7.*p.y+noise+2.*t));
+  warp+=gold*pow(thread,9.)*.31;
+  warp*=.84+.16*cos(phase*tau*3.+sin(p.y*112.+noise));
+  warp+=.17*gold*pow(abs(sin(phase*tau*2.+p.y*13.)),12.);
+  warp=mix(warp,warp*vec3(.64,1.12,.46),1.-smoothstep(.12,.46,a));
+  vec3 base=mix(leaves,warp,fibre);
+
+  // Keep the warp registered as cross threads arrive and folds tighten.
+  vec2 silkUV=cover(p,vec2(textureSize(textile,0)),vec2(.55,.35));
+  silkUV=(silkUV-.5)*(.78-.12*b)+.5;
+  silkUV+=vec2(.023*sin(p.y*5.+t*3.)+.05*(a-1.),wave*.6+.11*(2.-t));
+  vec3 silk=texture(textile,silkUV).rgb*vec3(.96,.87,.74);
+  float weft=p.y*size.y/3.+wave*20.;
+  float interlace=sin(phase*3.14159)*sin(weft*3.14159);
+  float woven=1.-.8*smoothstep(.6,.94,a);
+  silk*=.92+(.04*cos(tau*weft)+.05*interlace+.08*thread)*woven;
+  silk+=gold*.14*pow(thread,6.)*woven;
+  silk*=.9+.1*sin(14.*p.x+5.*p.y+3.*t);
+  base=mix(base,silk,weave);
+
+  // Reed, warp and a polished boat shuttle following the moving fell line.
+  if(a>.22 && a<.8){
+    float pass=smoothstep(.31,.69,a);
+    float x=mix(-.29,1.29,pass);
+    float dy=p.y-fell;
+    float loomLight=smoothstep(.22,.39,a)*(1.-smoothstep(.66,.80,a));
+    float aa=1.6/size.y;
+    float height=dy+.065;
+    float tooth=abs(fract(phase)-.5);
+    float reed=(1.-smoothstep(.015,.016+aa,abs(height)))*loomLight;
+    base=mix(base,vec3(.16,.095,.043)+gold*(.09+.51*pow(tooth*2.,7.)),reed*.88);
+    base+=gold*.42*loomLight*(1.-smoothstep(.001,.002+aa,abs(height+.016)));
+    base*=1.-.44*loomLight*exp(-abs(dy-.013)*51.);
+    float yarn=(1.-smoothstep(.001,.002+aa,abs(dy)))*(1.-smoothstep(x,x+.015,p.x));
+    base=mix(base,vec3(1.,.81,.39),yarn*loomLight);
+    vec2 boat=vec2((p.x-x)*min(aspect,1.5),dy+.006)/min(1.,aspect*1.6);
+    float u=boat.x/.156;
+    float hull=abs(boat.y)-.027*(1.-u*u);
+    float mask=1.-smoothstep(-aa,aa,hull);
+    float highlight=exp(-abs(boat.y+.014)*280.);
+    float woodgrain=sin(boat.y*1580.+sin(boat.x*52.)+u*u*21.);
+    vec3 wood=vec3(.43,.17,.056)*(.72+.085*woodgrain-boat.y*13.)
+        +vec3(.55,.315,.115)*highlight;
+    wood+=gold*.45*exp(-abs(hull+.003)*420.);
+    float slot=length(vec2(max(abs(boat.x)-.063,0.),boat.y))-.013;
+    vec3 bobbin=vec3(.98,.63,.23)*(.76+.16*cos(boat.x*1600.)-boat.y*16.);
+    wood=mix(wood,vec3(.07,.03,.01),1.-smoothstep(-aa,aa,slot));
+    wood=mix(wood,bobbin,(1.-smoothstep(-.005,-.002,slot))*step(abs(boat.x),.054));
+    base*=1.-.58*loomLight*exp(-max(0.,hull)*96.);
+    base=mix(base,wood,mask*loomLight);
+  }
+
+  // The selvedges flatten into the edges of a moving strip of film.
+  float y=q.y+sweep*(wave*.68+.036*q.x);
+  float edge=abs(y);
+  float rail=.42*b;
+  float holeStep=clamp(.052/aspect,.023,.10);
+  float center=abs(fract(p.x/holeStep+1.75*b)-.5);
+  float outline=abs(edge-(rail+.038));
+  vec2 corner=max(vec2(center*.052-.15*.052,outline-.008),vec2(0.));
+  float holes=1.-smoothstep(.004,.0055,length(corner));
+  float band=1.-smoothstep(.072,.081,outline);
+  float ink=smoothstep(.06,.6,b);
+  vec3 border=mix(vec3(.045,.036,.03),vec3(.78,.69,.55),holes*.69);
+  border+=gold*.26*thread*(1.-ink);
+  border+=.13*gold*(1.-smoothstep(.001,.004,abs(edge-rail-.006)));
+  base=mix(base,border,band*ink);
+  base*=1.-.85*smoothstep(.05,.085,edge-rail)*ink;
+  vec2 imageUV=cover(p,vec2(textureSize(cinema,0)),vec2(.74,.39));
+  imageUV=(imageUV-.5)*(.88+.12*b)+.5;
+  vec3 still=texture(cinema,imageUV).rgb;
+  float opening=(1.-smoothstep(rail-.018,rail+.007,edge))*smoothstep(.04,.35,b);
+  base=mix(base,still,opening);
+  float vignette=1.-.68*dot(q,q);
+  pixel=vec4(base*vignette+grain*.025,1.);
+}`
+
+// One full-screen triangle, redrawn only as scroll position or viewport changes.
+export function createScene(canvas: HTMLCanvasElement, images: HTMLImageElement[]){
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'})
+  if(!gl) return
+  const program=gl.createProgram()
+  if(!program) return
+  const textures: WebGLTexture[]=[]
+  function release(){
+    for(const tex of textures)gl?.deleteTexture(tex)
+    gl?.deleteProgram(program)
+  }
+  try {
+    for(const [kind,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const){
+      const shader=gl.createShader(kind)!
+      gl.shaderSource(shader,src)
+      gl.compileShader(shader)
+      gl.attachShader(program,shader)
+      gl.deleteShader(shader)
     }
-    c.lineTo(w,h)
-    c.fillStyle=['#ce9362','#9b9354','#506541'][j]
-    c.fill()
-  }
-  c.fillStyle=shadow
-  c.fillRect(0,horizon-.01*h,w,h)
-  // Coconut palms drawn at the horizon
-  for(const [x,size,lean] of [[.164,.28,.05],[.214,.37,-.023],[.234,.245,.08],[.883,.19,.04],[.906,.26,.02]]){
-    c.save()
-    c.translate(w*x,horizon)
-    c.scale(size*unit,size*unit)
-    c.beginPath()
-    c.moveTo(-.024,0);c.quadraticCurveTo(-.03,-.6,lean,-1)
-    c.quadraticCurveTo(.014,-.6,.028,0);c.fill()
-    c.translate(lean,-1)
-    for(let i=0;i<12;i++){
-      const a=i*2.4, k=cos(a)*.48, y=sin(a)*.24
-      c.beginPath();c.moveTo(0,0)
-      c.quadraticCurveTo(k*.62,y-.24,k,y+.15)
-      c.quadraticCurveTo(k*.6,y-.09,0,0);c.fill()
-      for(let n=1;n<=14;n++){
-        const q=n/15
-        const yy=2*q*(1-q)*(y-.2)+q*q*(y+.15)
-        c.beginPath(); c.moveTo(q*k,yy)
-        c.lineTo(q*k+.065*k,yy+.1*(1-q)); c.lineTo(q*k+.014,yy);c.fill()
-      }
-    }
-    c.restore()
-  }
-  for(const [x,y,k] of [[.402,.28,1],[.45,.21,.8],[.476,.3,.65],[.385,.19,.58],[.51,.16,.45]]){
-    c.save();c.translate(w*x,y*h-loom*h);c.scale(unit*k*.035,unit*k*.035)
-    c.beginPath();c.moveTo(-1,-.34);c.quadraticCurveTo(-.3,-.44,0,0)
-    c.quadraticCurveTo(.46,-.62,1,-.5);c.quadraticCurveTo(.4,-.32,0,.2)
-    c.quadraticCurveTo(-.35,-.12,-1,-.34);c.fill();c.restore()
-  }
-  const rows=w>h*1.5?64:38
-  function xAt(i:number,y:number){
-    const across=i/rows
-    return mix(focus,w*across,loom)+(across-.5)*w*1.6*(.045+y*y*.35+y*.65)*(1-loom)
-      +unit*(1-loom)*(.19*sin(y*4.5)-.12*y)+unit*loom*.014*sin(12*across+y*4)
-  }
-  for(let i=-4;i<rows+4;i++){
-    const width=.55+.14*sin(i*3.8)
-    c.fillStyle=i%5===0?light:i%3===0?tint([169,171,64],[252,184,94]):tint([109,141,57],[216,45,43])
-    c.beginPath()
-    for(let j=0;j<=48;j++) c.lineTo(xAt(i,j/48),mix(horizon,h,j/48))
-    for(let j=48;j>=0;j--) c.lineTo(xAt(i+width,j/48),mix(horizon,h,j/48))
-    c.fill()
-    c.strokeStyle=light;c.lineWidth=Math.max(1,w/1450)
-    c.beginPath()
-    for(let j=0;j<=48;j++) c.lineTo(xAt(i+.84,j/48),mix(horizon,h,j/48))
-    c.stroke()
-  }
-  if(loom>0){
-    c.globalAlpha=loom
-    for(let y=0;y<h;y+=Math.max(3,unit/110)){
-      c.fillStyle='#ffd79760';c.fillRect(0,y,w,1)
-    }
-    const d=unit*.125
-    for(const y of [.13,.87]){
-      c.fillStyle='#941626'
-      c.fillRect(0,h*y-d*.72,w,d*1.44)
-      c.strokeStyle=light;c.lineWidth=d*.048
-      for(const offset of [-.65,-.54,.54,.65]){
-        c.beginPath();c.moveTo(0,h*y+d*offset);c.lineTo(w,h*y+d*offset);c.stroke()
-      }
-      for(let x=0;x<w+d;x+=d){
-        c.save();c.translate(x,h*y);c.rotate(PI/4)
-        for(const k of [.31,.185,.055]) c.strokeRect(-d*k,-d*k,d*k*2,d*k*2)
-        c.restore()
-      }
-    }
-    c.fillStyle='#801122'
-    c.fillRect(0,h*.36,w,h*.28)
-    c.fillStyle=light
-    c.font='italic '+unit*.14+'px Georgia,serif';c.textAlign='center';c.textBaseline='middle'
-    c.fillText('Ponduru Khadi',w/2,h*.5)
-  }
-  c.restore()
-  if(frame>0){
-    const height=h*frame, top=(h-height)/2
-    c.fillStyle='#161510';c.fillRect(0,top,w,height)
-    const step=Math.max(15,unit*.079)
-    c.fillStyle='#f8e7be'
-    for(let x=step*(frame-1);x<w;x+=step){
-      for (const y of [.034,.966])c.fillRect(x,top+height*(y-.015),step*.53,height*.03)
-    }
-    c.clearRect(0,top+.075*height,w,.85*height)
+    gl.linkProgram(program)
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program) || 'Scene link failed')
+    gl.useProgram(program)
+    images.forEach((img,i)=>{
+      const tex=gl.createTexture()!
+      textures.push(tex)
+      gl.activeTexture(gl.TEXTURE0+i)
+      gl.bindTexture(gl.TEXTURE_2D,tex)
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+      gl.generateMipmap(gl.TEXTURE_2D)
+      gl.uniform1i(gl.getUniformLocation(program,['field','textile','cinema'][i]),i)
+    })
+    const resolution=gl.getUniformLocation(program,'size')
+    const progress=gl.getUniformLocation(program,'playhead')
+    return {release, draw(t:number){
+      const scale=Math.min(devicePixelRatio,1.5,Math.sqrt(1650000/(canvas.clientWidth*canvas.clientHeight)))
+      const w=Math.max(1,Math.round(canvas.clientWidth*scale))
+      const h=Math.max(1,Math.round(canvas.clientHeight*scale))
+      if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+      gl.viewport(0,0,w,h)
+      gl.uniform2f(resolution,w,h)
+      gl.uniform1f(progress,t)
+      gl.drawArrays(gl.TRIANGLES,0,3)
+    }}
+  } catch(err){
+    release()
+    console.warn('Using photographic fallback',err)
   }
 }
