@@ -13,7 +13,7 @@ const team = [
     role: 'FOUNDER',
     name: 'Krishna',
     description:
-      'Vision and strategic direction. Bridging the gap between raw data intelligence and market execution across both ventures.',
+      'Vision and strategic direction. Bridging the gap between raw data intelligence and market execution across our ventures.',
   },
   {
     index: '02',
@@ -27,7 +27,7 @@ const team = [
     role: 'MKTG & COMMS HEAD',
     name: 'Bhushan',
     description:
-      'Brand narrative and market positioning. Translating complex value into compelling stories across both agritech and fashion.',
+      'Brand narrative and market positioning. Translating complex value into compelling stories across agritech, fashion and film.',
   },
 ]
 

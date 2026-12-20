@@ -193,3 +193,15 @@
   .kage-nav__link .alt { position: static; margin-top: 6px; font-size: 10px; color: var(--muted); }
 
 }
+.kage-nav.hide:has(:focus-visible) { transform:none }
+@media(max-width:820px){
+  .kage-burger { margin-left:auto; z-index:2; min-height:44px; min-width:44px }
+  .kage-burger i:first-child { top:16px }
+  .kage-burger i:nth-child(2) { top:24px }
+  .kage-burger[aria-expanded=true] + .kage-nav__links {
+    transform:none; opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s;
+    height:100dvh; overflow:auto;
+  }
+  .kage-burger[aria-expanded=true] i:first-child { transform:translateY(4px) rotate(45deg); width:24px }
+  .kage-burger[aria-expanded=true] i:nth-child(2) { transform:translateY(-4px) rotate(-45deg); width:24px }
+}

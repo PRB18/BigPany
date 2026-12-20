@@ -3,6 +3,8 @@
    Looping video bg, staggered Fraunces headline, premium
    floating ambient orbs, animated tagline, scroll indicator.
    ============================================================= */
+import { useRef, useEffect } from 'react'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { motion } from 'framer-motion'
 import type { Variants } from 'framer-motion'
 import './Hero.css'
@@ -29,25 +31,34 @@ const TAG_VARIANTS: Variants = {
 }
 
 export default function Hero() {
+  const reduce = useReducedMotion()
+  const video = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const el = video.current
+    if (!el || reduce) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void el.play().catch(() => {})
+      else el.pause()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [reduce])
   return (
     <header className="hero" aria-label="Bigpany — hero">
       {/* Sentinel — used by Nav to detect hero exit */}
       <div id="hero-sentinel" className="hero__sentinel" aria-hidden="true" />
 
       {/* Looping video background */}
-      <video
+      <video ref={video}
         className="hero__video"
         poster="/hero-bg.jpg"
-        preload="metadata"
-        autoPlay
+        preload="none"
+        src={reduce ? undefined : '/hero-loop.mp4'}
         muted
         loop
         playsInline
         aria-hidden="true"
-      >
-        <source src="/hero-loop.mp4" type="video/mp4" />
-        <source src="https://www.bigpany.in/hero-loop.mp4" type="video/mp4" />
-      </video>
+      />
 
       {/* Dark cinematic overlay */}
       <div className="hero__overlay" aria-hidden="true" />
@@ -67,7 +78,7 @@ export default function Hero() {
               className="hero__line-normal"
               custom={0}
               variants={LINE_VARIANTS}
-              initial="hidden"
+              initial={reduce ? false : 'hidden'}
               animate="visible"
             >
               BIGPANY
@@ -79,7 +90,7 @@ export default function Hero() {
         <motion.p
           className="hero__subtitle"
           variants={TAG_VARIANTS}
-          initial="hidden"
+          initial={reduce ? false : 'hidden'}
           animate="visible"
         >
           BUILT ON LOYALTY. DRIVEN BY VISION.

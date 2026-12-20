@@ -7,8 +7,8 @@ import { useEffect, useRef, useState } from 'react'
 import './Nav.css'
 
 const links = [
-  { label: 'Ventures',  alt: 'OUR WORK',  href: '#omnigrowth' },
-  { label: 'Strategy',  alt: 'APPROACH',  href: '#ventures-intro' },
+  { label: 'Ventures',  alt: 'OUR WORK',  href: '#ventures-intro' },
+  { label: 'Films', alt: 'WATCH', href: '#alakananda' },
   { label: 'Team',      alt: 'PEOPLE',    href: '#team' },
   { label: 'Contact',   alt: 'REACH US',  href: '#team' },
 ]
@@ -17,6 +17,8 @@ export default function Nav() {
   const navRef = useRef<HTMLElement>(null)
   const [stuck, setStuck]     = useState(false)
   const [hidden, setHidden]   = useState(false)
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
   const lastY = useRef(0)
 
   useEffect(() => {
@@ -31,15 +33,23 @@ export default function Nav() {
   }, [])
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    setOpen(false)
     e.preventDefault()
     const target = document.querySelector(href)
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
+    if (target) target.scrollIntoView({ behavior: 'auto' })
   }
 
   return (
     <nav
       ref={navRef}
-      className={`kage-nav${stuck ? ' stuck' : ''}${hidden ? ' hide' : ''}`}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          toggle.current?.focus()
+        }
+      }}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}
+      className={`kage-nav${stuck ? ' stuck' : ''}${hidden && !open ? ' hide' : ''}`}
       role="navigation"
       aria-label="Main navigation"
     >
@@ -58,7 +68,11 @@ export default function Nav() {
       </a>
 
       {/* Links — with hover flip animation */}
-      <ul className="kage-nav__links" role="list">
+      <button ref={toggle} className="kage-burger" aria-label="Toggle menu"
+        aria-controls="main-links" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <i /><i />
+      </button>
+      <ul id="main-links" className="kage-nav__links" role="list">
         {links.map(({ label, alt, href }) => (
           <li key={label}>
             <a
@@ -67,17 +81,13 @@ export default function Nav() {
               onClick={(e) => handleNavClick(e, href)}
             >
               <span>{label.toUpperCase()}</span>
-              <span className="alt">{alt}</span>
+              <span aria-hidden="true" className="alt">{alt}</span>
             </a>
           </li>
         ))}
       </ul>
 
-      {/* Mobile burger */}
-      <button className="kage-burger" aria-label="Toggle menu" aria-expanded="false">
-        <i />
-        <i />
-      </button>
+
     </nav>
   )
 }
