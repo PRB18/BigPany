@@ -76,4 +76,3 @@
 @media(prefers-reduced-motion:reduce){
   .aw .aw-window img,.aw .aw-rays,.aw .aw-projection img,.aw .aw-visit svg,.aw #ventures-intro svg {transition:none;transform:none}
 }
-
