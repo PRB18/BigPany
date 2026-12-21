@@ -9,9 +9,9 @@ void main(){
 const fragment = `#version 300 es
 precision highp float;
 in vec2 uv;
-uniform sampler2D field, textile, cinema;
+uniform sampler2D field, textile, cinema, brocade, ivory;
 uniform vec2 size;
-uniform float playhead;
+uniform float playhead, breath;
 out vec4 pixel;
 const float tau=6.2831853;
 float hash(vec2 p){
@@ -27,6 +27,30 @@ float ribbon(float phase){
   float f=fract(phase);
   return sin(f*3.141593)*(.68+.32*cos((f-.32)*tau));
 }
+// Raking light across five folds. Parallel metallic filaments follow their contours.
+vec3 satin(vec2 p,float phase,float grain){
+  float x=p.x-.5, y=p.y-.5;
+  float flow=.042*sin(phase+2.8*x);
+  float ridge=y+.48*x+.13*sin(4.2*x+.75+flow)+flow;
+  float shadow=smoothstep(.0,.42,abs(y)*.64+abs(x)*.45);
+  vec3 result=vec3(.028,.027,.027);
+  for(int i=0;i<5;i++){
+    float k=float(i);
+    float v=ridge+(k-2.)*.192+.085*sin(4.*x+k*1.9+phase*.42);
+    float width=.067+.04*cos(3.4*x+k);
+    float n=v/width;
+    float peak=exp(-abs(n)*mix(2.3,.57,smoothstep(-.1,.28,n)));
+    float gloss=exp(-abs(n-.26)*2.1);
+    float light=.5+.5*sin(x*7.+k*2.3+phase*.8);
+    float filament=v*(142.+16.*cos(5.*x+k));
+    float aa=1.-smoothstep(.25,.65,fwidth(filament));
+    float strands=.77+.23*aa*sin(filament*tau);
+    vec3 color=mix(vec3(.16,.062,.033),vec3(.75,.46,.24),light);
+    result+=color*(.55*peak+.11*gloss)*strands*(.35+.65*light);
+    result+=vec3(.98,.73,.44)*exp(-abs(v)*520.)*.47*light;
+  }
+  return result*(.32+.7*shadow)+grain*.035;
+}
 void main(){
   vec2 p=uv;
   float t=playhead;
@@ -39,6 +63,10 @@ void main(){
   vec2 q=p-.5;
   float grain=hash(gl_FragCoord.xy)-.5;
 
+  if(t<=.04){
+    pixel=vec4(satin(p,breath,grain),1.);
+    return;
+  }
   // A slow forward dolly. Follow the vanishing point as the horizon rises.
   float horizon=.49-.87*a;
   float ground=smoothstep(horizon-.01,horizon+.08,p.y);
@@ -75,16 +103,34 @@ void main(){
   vec3 base=mix(leaves,warp,fibre);
 
   // Keep the warp registered as cross threads arrive and folds tighten.
+  // Open adjacent lengths of silk on wide screens instead of magnifying a square photograph.
+  float spread=smoothstep(1.02,1.55,aspect);
+  float width=mix(1.,min(1./aspect,.55),spread);
+  float panel=abs(q.x)-width*.5;
   vec2 silkUV=cover(p,vec2(textureSize(textile,0)),vec2(.55,.35));
-  silkUV=(silkUV-.5)*(.78-.12*b)+.5;
-  silkUV+=vec2(.023*sin(p.y*5.+t*3.)+.05*(a-1.),wave*.6+.11*(2.-t));
-  vec3 silk=texture(textile,silkUV).rgb*vec3(.96,.87,.74);
+  silkUV=mix(silkUV,vec2(q.x/width+.5,p.y),spread);
+  silkUV=(silkUV-.5)*(.994-.045*b)+.5;
+  silkUV+=vec2(.009*sin(p.y*5.+t*3.),wave*.3)*abs(2.-t);
+  vec2 texel=1./vec2(textureSize(textile,0));
+  vec3 silk=texture(textile,silkUV).rgb;
+  vec3 low=(texture(textile,silkUV+texel).rgb+texture(textile,silkUV-texel).rgb
+            +texture(textile,silkUV+vec2(texel.x,-texel.y)).rgb+texture(textile,silkUV+vec2(-texel.x,texel.y)).rgb)*.25;
+  silk=clamp(silk+.42*(silk-low),0.,1.);
+  if(panel>0.){
+    vec2 swatch=vec2(.5+sign(q.x)*(panel-(1.-width)*.25)*aspect*.72,p.y);
+    vec3 other=q.x<0.?texture(ivory,swatch).rgb:texture(brocade,swatch).rgb;
+    silk=other*mix(.8,1.,smoothstep(.0,.05,panel));
+  }
+  if(width<.999){
+    float seam=abs(panel)*size.x;
+    silk=mix(vec3(.055,.037,.03),silk,smoothstep(1.5,3.,seam));
+  }
   float weft=p.y*size.y/3.+wave*20.;
   float interlace=sin(phase*3.14159)*sin(weft*3.14159);
-  float woven=1.-.8*smoothstep(.6,.94,a);
-  silk*=.92+(.04*cos(tau*weft)+.05*interlace+.08*thread)*woven;
+  float woven=1.-smoothstep(.6,.94,a);
+  silk*=.985+(.04*cos(tau*weft)+.05*interlace+.08*thread)*woven;
   silk+=gold*.14*pow(thread,6.)*woven;
-  silk*=.9+.1*sin(14.*p.x+5.*p.y+3.*t);
+  silk*=.98+.02*sin(14.*p.x+5.*p.y+3.*t);
   base=mix(base,silk,weave);
 
   // Reed, warp and a polished boat shuttle following the moving fell line.
@@ -141,7 +187,9 @@ void main(){
   float opening=(1.-smoothstep(rail-.018,rail+.007,edge))*smoothstep(.04,.35,b);
   base=mix(base,still,opening);
   float vignette=1.-.68*dot(q,q);
-  pixel=vec4(base*vignette+grain*.025,1.);
+  vec3 graded=base*vignette+grain*.025;
+  if(t<.81) graded=mix(satin(p,breath,grain),graded,smoothstep(.04,.81,t));
+  pixel=vec4(graded,1.);
 }`
 
 // One full-screen triangle, redrawn only as scroll position or viewport changes.
@@ -176,18 +224,20 @@ export function createScene(canvas: HTMLCanvasElement, images: HTMLImageElement[
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
       gl.generateMipmap(gl.TEXTURE_2D)
-      gl.uniform1i(gl.getUniformLocation(program,['field','textile','cinema'][i]),i)
+      gl.uniform1i(gl.getUniformLocation(program,['field','textile','cinema','brocade','ivory'][i]),i)
     })
     const resolution=gl.getUniformLocation(program,'size')
     const progress=gl.getUniformLocation(program,'playhead')
-    return {release, draw(t:number){
-      const scale=Math.min(devicePixelRatio,1.5,Math.sqrt(1650000/(canvas.clientWidth*canvas.clientHeight)))
+    const breath=gl.getUniformLocation(program,'breath')
+    return {release, draw(t:number,phase:number){
+      const scale=Math.min(devicePixelRatio,1.8,Math.sqrt(2200000/(canvas.clientWidth*canvas.clientHeight)))
       const w=Math.max(1,Math.round(canvas.clientWidth*scale))
       const h=Math.max(1,Math.round(canvas.clientHeight*scale))
       if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
       gl.viewport(0,0,w,h)
       gl.uniform2f(resolution,w,h)
       gl.uniform1f(progress,t)
+      gl.uniform1f(breath,phase)
       gl.drawArrays(gl.TRIANGLES,0,3)
     }}
   } catch(err){
