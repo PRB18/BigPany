@@ -181,9 +181,13 @@ void main(){
   border+=.13*gold*(1.-smoothstep(.001,.004,abs(edge-rail-.006)));
   base=mix(base,border,band*ink);
   base*=1.-.85*smoothstep(.05,.085,edge-rail)*ink;
-  vec2 imageUV=cover(p,vec2(textureSize(cinema,0)),vec2(.50,.56));
-  imageUV=(imageUV-.5)*(.88+.12*b)+.5;
-  vec3 still=texture(cinema,imageUV).rgb;
+  // Fit the square camera monitor inside the black film gate.
+  float side=min(.90*aspect,.76);
+  vec2 monitor=q*vec2(aspect,1.)/side;
+  float matte=1.-smoothstep(.43,.5,max(abs(monitor.x),abs(monitor.y)));
+  vec3 still=texture(cinema,monitor+.5).rgb;
+  still=mix(vec3(dot(still,vec3(.2126,.7152,.0722))),still,.55);
+  still=max(vec3(0.),(still-.5)*1.1+.5)*.9*matte;
   float opening=(1.-smoothstep(rail-.018,rail+.007,edge))*smoothstep(.04,.35,b);
   base=mix(base,still,opening);
   float vignette=1.-.68*dot(q,q);

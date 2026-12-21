@@ -28,8 +28,6 @@ function Opening(){
   const canvas=useRef<HTMLCanvasElement>(null)
   const [index,setIndex]=useState(0)
   const [fixed,setFixed]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [playing,setPlaying]=useState(false)
-  const [ready,setReady]=useState(false)
   const [entered,setEntered]=useState(false)
   const chapters=['The Field','The Loom','The Frame']
   const v=ventures[index]
@@ -76,8 +74,6 @@ function Opening(){
       if(scene){scene.draw(t,phase);surface.style.opacity='1';surface.parentElement!.classList.add('rendered')}
       setEntered(t>.51)
       setIndex(Math.max(0,Math.round(t)-1))
-      setReady(t>2.86)
-      if(t<2.86)setPlaying(false)
     }
     function request(){if(!raf)raf=requestAnimationFrame(update)}
     function refresh(){dirty=true;request()}
@@ -105,8 +101,6 @@ function Opening(){
     surface.addEventListener('webglcontextrestored',prepare)
     const resize=new ResizeObserver(refresh)
     resize.observe(sheet)
-    const view=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)setPlaying(false)})
-    view.observe(sheet)
     update(performance.now())
     window.addEventListener('scroll',request,{passive:true})
     return ()=>{
@@ -116,7 +110,6 @@ function Opening(){
       surface.removeEventListener('webglcontextrestored',prepare)
       cancelAnimationFrame(raf)
       resize.disconnect()
-      view.disconnect()
       scene?.release()
     }
   },[fixed])
@@ -125,8 +118,6 @@ function Opening(){
     chosen.current=i
     if(fixed){
       setIndex(i)
-      setReady(i===2)
-      setPlaying(false)
       el.querySelectorAll<HTMLElement>('.negative img').forEach((img,n)=>{img.style.opacity=n===i?'1':'0'})
       el.scrollIntoView({behavior:'instant'})
       return
@@ -154,11 +145,6 @@ function Opening(){
             </div>
           </div>
         </div>
-        {ready && !playing && <button className="trailer" onClick={()=>setPlaying(true)}>▶ &nbsp; Play excerpt</button>}
-        {playing && <div className="player" onKeyDown={e=>{if(e.key==='Escape')setPlaying(false)}}>
-          <video aria-label="Serenity in Carnage film excerpt" controls autoPlay muted playsInline src="/serenity-preview.mp4" onEnded={()=>setPlaying(false)}/>
-          <button autoFocus onClick={()=>setPlaying(false)}>Close ×</button>
-        </div>}
       </div>
     </div>
   </div>

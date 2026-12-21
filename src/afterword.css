@@ -8,7 +8,7 @@
 }
 .aw #ventures-intro,.aw-signoff,.aw-cinema-copy {display:flex;align-items:center;justify-content:space-between;gap:2vw}
 .aw #ventures-intro {padding:2.6vw var(--inset);border-bottom:var(--fine);background:#0c0d0b}
-.aw #ventures-intro a,.aw-visit,.aw-signoff a,.aw-screenings button,.aw-projection span {display:inline-flex;align-items:center;gap:.85em;min-height:44px}
+.aw #ventures-intro a,.aw-visit,.aw-signoff a {display:inline-flex;align-items:center;gap:.85em;min-height:44px}
 .aw #ventures-intro a {font:normal clamp(18px,2.1vw,44px) var(--display);letter-spacing:-.04em}
 .aw #ventures-intro svg {color:var(--gold);width:.7em}
 .aw-visit {font-size:clamp(15px,1.1vw,22px);border-bottom:1px solid var(--gold);padding-bottom:.3em}
@@ -34,18 +34,12 @@
 .aw-cinema {padding:6vw var(--inset);background:#0b0b0b}
 .aw-cinema-copy {align-items:flex-end;margin-bottom:3vw}
 .aw-cinema h2 {font-size:5.75vw;margin-bottom:0}
-.aw-projection {display:block;position:relative;overflow:hidden;aspect-ratio:2.6;background:#000}
-.aw-projection img {position:absolute;inset:0;height:100%;opacity:0;transition:opacity .55s, transform 1s}
-.aw-projection img.aw-on {opacity:1}
-.aw-projection img:first-of-type {object-position:50% 56%}
-.aw-projection img:last-of-type {object-position:70% 40%}
-.aw-projection:after {content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000c)}
-.aw-projection span {position:absolute;bottom:2.5vw;left:3.2vw;z-index:1;font-size:clamp(16px,1.5vw,26px)}
-.aw-projection:is(:hover,:focus-visible) img {transform:scale(1.04)}
-.aw-screenings {display:flex;gap:4vw}
-.aw-screenings button {padding:1em 0;font:normal clamp(20px,2.2vw,56px) var(--display);letter-spacing:-.035em;color:#cdc5b6;border-bottom:1px solid transparent;text-align:left}
-.aw-screenings span {font:italic .65em var(--display);color:var(--gold)}
-.aw-screenings button[aria-pressed=true] {border-color:var(--gold);color:#fff6de}
+.aw-studio-link {display:block}
+.aw-studio-link:is(:hover,:focus-visible) .aw-visit svg {transform:translate(3px,-3px)}
+.aw-projection {display:grid;place-items:center;aspect-ratio:2.6;background:#000;position:relative}
+.aw-projection img {position:absolute;width:90%;height:94%;object-fit:contain;filter:saturate(.55) contrast(1.1) brightness(.9);mask-image:radial-gradient(circle closest-side,black 79%,transparent)}
+.aw-films {text-align:center;margin:1.2em 0 0;font:italic clamp(18px,1.65vw,34px) var(--display);color:#cdc5b6}
+.aw-films span {color:var(--gold);margin:0 .6em}
 .aw-footer {background:#15120f;padding:0 var(--inset);--accent:var(--gold)}
 .aw-footer section {display:grid;grid-template-columns:37% 63%;padding:5vw 0;border-top:var(--fine)}
 .aw-footer h2 {font-size:5vw;font-style:italic;margin:0}
@@ -71,10 +65,7 @@
   .aw-cinema-copy {display:block;margin-bottom:2rem}
   .aw-cinema h2 {margin-bottom:1rem}
   .aw-cinema em {display:block}
-  .aw-projection {aspect-ratio:1.38}
-  .aw-projection span {left:4vw}
-  .aw-screenings {justify-content:space-between}
-  .aw-screenings button {gap:2vw;font-size:clamp(17px,4.65vw,24px)}
+  .aw-projection {aspect-ratio:1.12}
   .aw-footer section {grid-template-columns:100%;padding:12vw 0;gap:5vw}
   .aw-footer h2 {font-size:11vw}
   .aw-footer #contact a {font-size:6.75vw}

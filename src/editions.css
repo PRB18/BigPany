@@ -30,10 +30,10 @@ html,body { background:#090a09 }
 .cover { padding:0 }
 .sequence { position:relative; height:470svh }
 .page,.quiet-title { height:100svh; background:#090a09; position:sticky; top:0; overflow:hidden; isolation:isolate }
-.negative,.negative img,.negative canvas,.negative:after,.scene-info,.wordmark,.player { position:absolute; inset:0; width:100%; height:100% }
+.negative,.negative img,.negative canvas,.negative:after,.scene-info,.wordmark { position:absolute; inset:0; width:100%; height:100% }
 .negative { opacity:var(--light,0); pointer-events:none }
 .negative img { object-position:60% 50%; opacity:0 }
-.negative img:last-of-type { object-position:50% 56% }
+.negative img:last-of-type { object-fit:contain; object-position:center; background:black; padding:12svh 5vw; filter:saturate(.55) contrast(1.1) brightness(.9) }
 .negative:after { content:''; background:linear-gradient(#050605bb,transparent 26%,transparent 55%,#050605d9) }
 .wordmark,.quiet-title { display:grid; place-items:center; margin:0 }
 .wordmark { opacity:var(--title,1); transform:scale(var(--type-scale,1)) }
@@ -50,10 +50,6 @@ html,body { background:#090a09 }
 .chapters { display:flex; gap:2.4vw }
 .chapters button { color:#ddd; font-size:15px; border-bottom:1px solid #fff4 }
 .chapters button[aria-pressed=true] { color:white; border-color:white }
-.trailer { position:absolute; bottom:23%; left:var(--edge); color:white; border:1px solid #fff9; background:#0007; padding:0 20px; border-radius:40px }
-.player { background:#050505; z-index:2; display:grid; place-items:center }
-.player video { width:100%; height:100%; max-height:100svh }
-.player button { position:absolute; right:4vw; top:3vh; padding:0 1em; background:#111d }
 @media(max-width:760px){
  .scene-label { display:block; padding-bottom:9svh }
  .scene-label a { font-size:clamp(24px,7.8vw,54px); margin-bottom:20px; min-height:44px }
@@ -66,14 +62,12 @@ html,body { background:#090a09 }
 }
 
 @media(prefers-reduced-motion:no-preference) {
-  .scene-label a span,.trailer { animation:rise .4s ease-out }
+  .scene-label a span { animation:rise .4s ease-out }
   .chapters button { transition:color .4s,border-color .4s }
 }
-@media(max-width:760px) { .trailer { bottom:calc(9svh + 126px) } }
 @media(max-height:500px) {
   .scene-label { padding-bottom:20px; gap:10px }
   .scene-label a { font-size:24px; margin-bottom:0 }
-  .trailer { bottom:34% }
 }
 .page,.quiet-title {
   background:linear-gradient(146deg,#080808 10%,#412318 18%,#130e0c 24%,#070707 46%,#1d1310 65%,#51301d 75%,#0b0908 83%);

@@ -1,15 +1,11 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Play } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react'
 import TextileGallery from './TextileGallery'
 import { HB_TARGET_URL } from './utils/haiybellbottom'
 import './afterword.css'
 
 const email = 'bigpanypvtltd@gmail.com'
 const team = [['Krishna', 'Founder'], ['Rishi', 'Technology'], ['Bhushan', 'Marketing & communications']]
-const films = [
-  { name: 'Joseph', still: '/alakananda-eye.jpg', watch: 'https://www.youtube.com/watch?v=IYTNUmLtdRQ' },
-  { name: 'Serenity in Carnage', still: '/serenity-in-carnage.webp', watch: 'https://www.youtube.com/watch?v=kR01dSe8eWc' },
-]
 
 function External({ href, children }: { href: string, children: string }) {
   return <a className="aw-visit" href={href} target="_blank" rel="noopener noreferrer">
@@ -38,29 +34,24 @@ function Horizon() {
   </a>
 }
 
-function Screening() {
-  const [active, setActive] = useState(0)
-  const selected = films[active]
+function Studio() {
   return <section id="alakananda" className="aw-cinema" aria-labelledby="aw-studio">
-    <div className="aw-cinema-copy">
-      <div>
-        <p className="aw-kicker">Independent film</p>
-        <h2 id="aw-studio">Alakananda <em>Productions</em></h2>
+    <a href="https://alakananda.bigpany.in/" target="_blank" rel="noopener noreferrer" className="aw-studio-link">
+      <div className="aw-cinema-copy">
+        <div>
+          <p className="aw-kicker">Independent film</p>
+          <h2 id="aw-studio">Alakananda <em>Productions</em></h2>
+        </div>
+        <span className="aw-visit">Visit the studio <ArrowUpRight size={18} aria-hidden="true"/></span>
       </div>
-      <External href="https://alakananda.bigpany.in/">Visit the studio</External>
-    </div>
-    <a className="aw-projection" href={selected.watch} target="_blank" rel="noopener noreferrer"
-      aria-label={'Watch ' + selected.name + ' on YouTube'}>
-      {films.map((film, i) => <img key={film.watch} src={film.still} alt="" loading="lazy" className={active === i ? 'aw-on' : ''}/>)}
-      <span><Play size={16} fill="currentColor" aria-hidden="true"/> Watch {selected.name}</span>
+      <div className="aw-projection">
+        <img src="/alakananda-eye.jpg" alt="" loading="lazy"/>
+      </div>
     </a>
-    <div role="group" className="aw-screenings" aria-label="Choose a film">
-      {films.map((film, i) => <button key={film.name} type="button" aria-pressed={i === active} onClick={() => setActive(i)}>
-        <span aria-hidden="true">{i === 0 ? 'I' : 'II'}</span>{film.name}
-      </button>)}
-    </div>
+    <p className="aw-films">Joseph <span aria-hidden="true">·</span> Serenity in Carnage</p>
   </section>
 }
+
 function Colophon() {
   const [feedback,setFeedback] = useState('')
   async function copy() {
@@ -119,7 +110,7 @@ export default function Afterword() {
         </div>
         <TextileGallery/>
       </section>
-      <Screening/>
+      <Studio/>
     </main>
     <Colophon/>
   </div>
