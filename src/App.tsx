@@ -8,7 +8,7 @@ import { createScene } from './printScene'
 const ventures = [
   { id:'omnigrowth', name:'OmniGrowth', image:'/field.webp' },
   { id:'haiybellbottom', name:'Hairybellbottom', image:HB_IMAGES[0].src },
-  { id:'alakananda', name:'Alakananda Productions', image:'/serenity-in-carnage.webp' },
+  { id:'alakananda', name:'Alakananda Productions', image:'/alakananda-eye.jpg' },
 ]
 function Mark(){
   return <svg viewBox="0 0 42 42" aria-hidden="true" width="38" height="38">

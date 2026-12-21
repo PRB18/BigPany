@@ -181,7 +181,7 @@ void main(){
   border+=.13*gold*(1.-smoothstep(.001,.004,abs(edge-rail-.006)));
   base=mix(base,border,band*ink);
   base*=1.-.85*smoothstep(.05,.085,edge-rail)*ink;
-  vec2 imageUV=cover(p,vec2(textureSize(cinema,0)),vec2(.74,.39));
+  vec2 imageUV=cover(p,vec2(textureSize(cinema,0)),vec2(.50,.56));
   imageUV=(imageUV-.5)*(.88+.12*b)+.5;
   vec3 still=texture(cinema,imageUV).rgb;
   float opening=(1.-smoothstep(rail-.018,rail+.007,edge))*smoothstep(.04,.35,b);

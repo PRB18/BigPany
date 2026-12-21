@@ -7,7 +7,7 @@ import './afterword.css'
 const email = 'bigpanypvtltd@gmail.com'
 const team = [['Krishna', 'Founder'], ['Rishi', 'Technology'], ['Bhushan', 'Marketing & communications']]
 const films = [
-  { name: 'Joseph', still: '/joseph.webp', watch: 'https://www.youtube.com/watch?v=IYTNUmLtdRQ' },
+  { name: 'Joseph', still: '/alakananda-eye.jpg', watch: 'https://www.youtube.com/watch?v=IYTNUmLtdRQ' },
   { name: 'Serenity in Carnage', still: '/serenity-in-carnage.webp', watch: 'https://www.youtube.com/watch?v=kR01dSe8eWc' },
 ]
 

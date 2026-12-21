@@ -33,7 +33,7 @@ html,body { background:#090a09 }
 .negative,.negative img,.negative canvas,.negative:after,.scene-info,.wordmark,.player { position:absolute; inset:0; width:100%; height:100% }
 .negative { opacity:var(--light,0); pointer-events:none }
 .negative img { object-position:60% 50%; opacity:0 }
-.negative img:last-of-type { object-position:74% 40% }
+.negative img:last-of-type { object-position:50% 56% }
 .negative:after { content:''; background:linear-gradient(#050605bb,transparent 26%,transparent 55%,#050605d9) }
 .wordmark,.quiet-title { display:grid; place-items:center; margin:0 }
 .wordmark { opacity:var(--title,1); transform:scale(var(--type-scale,1)) }

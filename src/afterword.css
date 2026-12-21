@@ -37,6 +37,7 @@
 .aw-projection {display:block;position:relative;overflow:hidden;aspect-ratio:2.6;background:#000}
 .aw-projection img {position:absolute;inset:0;height:100%;opacity:0;transition:opacity .55s, transform 1s}
 .aw-projection img.aw-on {opacity:1}
+.aw-projection img:first-of-type {object-position:50% 56%}
 .aw-projection img:last-of-type {object-position:70% 40%}
 .aw-projection:after {content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000c)}
 .aw-projection span {position:absolute;bottom:2.5vw;left:3.2vw;z-index:1;font-size:clamp(16px,1.5vw,26px)}
